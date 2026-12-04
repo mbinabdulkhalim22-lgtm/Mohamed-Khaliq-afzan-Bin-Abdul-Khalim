@@ -1,5 +1,5 @@
 # Advanced Usage
-- [Using the python-version input](advanced-usage.md#using-the-python-version-input)
+-  [Using the python-version input](advanced-usage.md#using-the-python-version-input)
     - [Specifying a Python version](advanced-usage.md#specifying-a-python-version)
     - [Specifying a PyPy version](advanced-usage.md#specifying-a-pypy-version)
     - [Specifying multiple Python and PyPy versions](advanced-usage.md#specifying-multiple-python/pypy-version)
