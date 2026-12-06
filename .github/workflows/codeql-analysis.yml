@@ -1,13 +1,14 @@
-name: CodeQL analysis
-
+- uses: actions/setup-python@v5
+  with:
+    python-version: '3.10'concurrency:
+      name: CodeQL analysis
 on:
   push:
-    branches: [ 'main' ]
+    branches: ['mbinadulkhalim-lgmt']
   pull_request:
   schedule:
     - cron: '0 3 * * 0'
-
 jobs:
-  call-codeQL-analysis:
-    name: CodeQL analysis 
+  analyze:
+    name: CodeQL analysis
     uses: actions/reusable-workflows/.github/workflows/codeql-analysis.yml@main
