@@ -1,169 +1,39 @@
- name: Validate PyPy e2e
-id//
+jobs:
+  ---
+name: build-release-image
 on:
   push:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
-  pull_request:
-    paths-ignore:
-      - '**.md'
-  schedule:
-    - cron: 30 3 * * *
+    tags:
+      - 'v*'
+
+env:
+  DOCKER_IMAGE: ${{ vars.DOCKER_IMAGE_RESPOSITORY }}
 
 jobs:
-  setup-pypy:
-    name: Setup PyPy ${{ matrix.pypy }} ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest, ubuntu-20.04, ubuntu-latest]
-        pypy:
-          - 'pypy-2.7'
-          - 'pypy-3.7'
-          - 'pypy3.9'
-          - 'pypy-2.7-v7.3.4'
-          - 'pypy-3.7-v7.3.5'
-          - 'pypy-3.7-v7.3.4'
-          - 'pypy-3.7-v7.3.x'
-          - 'pypy-3.7-v7.x'
-          - 'pypy-2.7-v7.3.4rc1'
-          - 'pypy-3.7-nightly'
-          - 'pypy3.8-v7.3.7'
-
+  docker:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab # v3.5.2
 
-      - name: setup-python ${{ matrix.pypy }}
-        id: setup-python
-        uses: ./
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v4 # TSCCR: no entry for repository "docker/metadata-action"
         with:
-          python-version: ${{ matrix.pypy }}
+          images: ${{ env.DOCKER_IMAGE }}
 
-      - name: Check python-path
-        run: ./__tests__/check-python-path.sh '${{ steps.setup-python.outputs.python-path }}'
-        shell: bash
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@4b4e9c3e2d4531116a6f8ba8e71fc6e2cb6e6c8c # v2.5.0
 
-      - name: PyPy and Python version
-        run: python --version
-
-      - name: Run simple code
-        run: python -c 'import math; print(math.factorial(5))'
-
-      - name: Assert PyPy is running
-        run: |
-          import platform
-          assert platform.python_implementation().lower() == "pypy"
-        shell: python
-
-      - name: Assert expected binaries (or symlinks) are present
-        run: |
-          EXECUTABLE=${{ matrix.pypy }}
-          EXECUTABLE=${EXECUTABLE/pypy-/pypy}  # remove the first '-' in "pypy-X.Y" -> "pypyX.Y" to match executable name
-          EXECUTABLE=${EXECUTABLE%%-*}  # remove any -* suffixe
-          ${EXECUTABLE} --version
-        shell: bash
-
-  setup-pypy-noenv:
-    name: Setup PyPy ${{ matrix.pypy }} ${{ matrix.os }} (noenv)
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest, ubuntu-20.04, ubuntu-latest]
-        pypy: ['pypy2.7', 'pypy3.7', 'pypy3.8', 'pypy3.9-nightly']
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: setup-python ${{ matrix.pypy }}
-        id: setup-python
-        uses: ./
+      - name: Login to Docker Hub
+        uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a # v2.1.0
         with:
-          python-version: ${{ matrix.pypy }}
-          update-environment: false
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: PyPy and Python version
-        run: ${{ steps.setup-python.outputs.python-path }} --version
-
-      - name: Run simple code
-        run: ${{ steps.setup-python.outputs.python-path }} -c 'import math; print(math.factorial(5))'
-
-  check-latest:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup PyPy and check latest
-        uses: ./
+      - name: Build and push
+        uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671 # v4.0.0
         with:
-          python-version: 'pypy-3.7-v7.3.x'
-          check-latest: true
-      - name: PyPy and Python version
-        run: python --version
-
-      - name: Run simple code
-        run: python -c 'import math; print(math.factorial(5))'
-
-      - name: Assert PyPy is running
-        run: |
-          import platform
-          assert platform.python_implementation().lower() == "pypy"
-        shell: python
-
-      - name: Assert expected binaries (or symlinks) are present
-        run: |
-          EXECUTABLE="pypy-3.7-v7.3.x"
-          EXECUTABLE=${EXECUTABLE/-/}  # remove the first '-' in "pypy-X.Y" -> "pypyX.Y" to match executable name
-          EXECUTABLE=${EXECUTABLE%%-*}  # remove any -* suffixe
-          ${EXECUTABLE} --version
-        shell: bash
-
-  setup-pypy-multiple-versions:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup PyPy and check latest
-        uses: ./
-        with:
-          python-version: |
-            pypy-3.7-v7.3.x
-            pypy3.8
-          check-latest: true
-      - name: PyPy and Python version
-        run: python --version
-
-      - name: Run simple code
-        run: python -c 'import math; print(math.factorial(5))'
-
-      - name: Assert PyPy is running
-        run: |
-          import platform
-          assert platform.python_implementation().lower() == "pypy"
-        shell: python
-
-      - name: Assert expected binaries (or symlinks) are present
-        run: |
-          EXECUTABLE="pypy-3.7-v7.3.x"
-          EXECUTABLE=${EXECUTABLE/-/}  # remove the first '-' in "pypy-X.Y" -> "pypyX.Y" to match executable name
-          EXECUTABLE=${EXECUTABLE%%-*}  # remove any -* suffixe
-          ${EXECUTABLE} --version
-        shell: bash
-      - name: Assert expected binaries (or symlinks) are present
-        run: |
-          EXECUTABLE='pypy3.8'
-          EXECUTABLE=${EXECUTABLE/pypy-/pypy}  # remove the first '-' in "pypy-X.Y" -> "pypyX.Y" to match executable name
-          EXECUTABLE=${EXECUTABLE%%-*}  # remove any -* suffixe
-          ${EXECUTABLE} --version
-        shell: bash
+          build-args: VERSION=${{ github.ref_name }}
+          push: ${{ github.event_name != 'pull_request' }}
+          platforms: linux/amd64,linux/arm64/v8
+          tags: ${{ steps.meta.outputs.tags }}description: 
