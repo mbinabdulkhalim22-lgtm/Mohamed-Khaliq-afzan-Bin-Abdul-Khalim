@@ -1,0 +1,33 @@
+<head>
+  <!-- Basic -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎁 Gift Finder - Find the Perfect Gift in 10 Seconds</title>
+  <meta name="description" content="Find the perfect gift for partner, parent, friend in Senai / JB. Curated gifts from RM35 to RM899." />
+  <meta name="author" content="Gift Finder" />
+
+  <!-- Theme / Mobile -->
+  <meta name="theme-color" content="#ff5a5f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gift Finder" />
+
+  <!-- Open Graph (for WhatsApp / FB share) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎁 Gift Finder - Senai / JB" />
+  <meta property="og:description" content="Find the perfect gift in 10 seconds. 22 curated gifts for Malaysia." />
+  <meta property="og:image" content="/og-image.png" />
+
+  <!-- Favicon - Emoji as icon, no file needed -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Kepler.gl - Optional, for map styling -->
+  <link href="https://unpkg.com/maplibre-gl@3.6.0/dist/maplibre-gl.css" rel="stylesheet" />
+
+  <!-- Preconnect for speed -->
+  <link rel="preconnect" href="https://kepler.gl" />
+</head>
